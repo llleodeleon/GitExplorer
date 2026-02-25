@@ -41,7 +41,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GitexplorerApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
-
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             AppDestinations.entries.forEach {

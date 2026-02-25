@@ -1,6 +1,10 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.apollo)
+    alias(libs.plugins.secrets)
 }
 
 android {
@@ -36,6 +40,29 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+}
+
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) load(file.inputStream())
+}
+
+localProps.forEach { (key, value) ->
+    project.extensions.extraProperties.set(key.toString(), value)
+}
+
+fun prop(key: String) = requireNotNull(project.findProperty(key)) { "$key missing" }.toString()
+
+apollo {
+    service("github") {
+        packageName.set("com.leodeleon")
+        introspection {
+            endpointUrl.set("https://api.github.com/graphql")
+            headers.put("Authorization", "Bearer ${prop("GITHUB_API_KEY")}")
+            schemaFile.set(file("src/main/graphql/schema.graphqls"))
+        }
     }
 }
 
@@ -50,6 +77,12 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material.icons.extended)
+
+    implementation(libs.apollo.runtime)
+    implementation(libs.kotlinx.immutable)
+    implementation(libs.arrow.core)
+    implementation(libs.arrow.fx.coroutines)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
