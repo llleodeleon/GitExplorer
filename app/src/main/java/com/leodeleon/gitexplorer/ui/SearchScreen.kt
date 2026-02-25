@@ -1,13 +1,22 @@
 package com.leodeleon.gitexplorer.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.leodeleon.gitexplorer.domain.Repository
 import com.leodeleon.gitexplorer.presentation.SearchUiState
@@ -18,38 +27,69 @@ fun SearchScreen(viewModel: SearchViewModel, modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
 
-    Column(modifier = modifier.fillMaxSize().padding(16.dp)) {
-        TextField(
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 16.dp)
+    ) {
+        Text(
+            text = "Repository library",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color(0xFF334155),
+            modifier = Modifier.padding(bottom = 24.dp)
+        )
+
+        OutlinedTextField(
             value = query,
             onValueChange = {
                 query = it
                 viewModel.search(it)
             },
-            label = { Text("Search Repositories") },
-            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search...", color = Color(0xFF64748B)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 24.dp),
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = null,
+                    tint = Color(0xFF334155),
+                    modifier = Modifier.size(24.dp)
+                )
+            },
+            shape = RoundedCornerShape(12.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = Color(0xFFF1F5F9),
+                focusedContainerColor = Color(0xFFF1F5F9),
+                unfocusedBorderColor = Color.Transparent,
+                focusedBorderColor = Color.Transparent
+            ),
             singleLine = true
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         when (val state = uiState) {
-            is SearchUiState.Idle -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Enter a query to search")
-                }
-            }
-            is SearchUiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            }
             is SearchUiState.Success -> {
+                Text(
+                    text = "${state.repositories.size} results",
+                    fontSize = 16.sp,
+                    color = Color(0xFF94A3B8),
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
                 RepositoryList(repositories = state.repositories)
             }
+            is SearchUiState.Loading -> {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = Color(0xFF334155))
+                }
+            }
             is SearchUiState.Error -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error)
                 }
+            }
+            is SearchUiState.Idle -> {
+                // Keep empty or show placeholder
             }
         }
     }
@@ -57,7 +97,8 @@ fun SearchScreen(viewModel: SearchViewModel, modifier: Modifier = Modifier) {
 
 @Composable
 fun RepositoryList(repositories: List<Repository>) {
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         items(repositories) { repository ->
             RepositoryItem(repository)
         }
@@ -66,29 +107,35 @@ fun RepositoryList(repositories: List<Repository>) {
 
 @Composable
 fun RepositoryItem(repository: Repository) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(
-                model = repository.imageUrl,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top
+    ) {
+        AsyncImage(
+            model = repository.imageUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .size(56.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFE2E8F0)),
+            contentScale = ContentScale.Crop
+        )
+        Spacer(modifier = Modifier.width(16.dp))
+        Column {
+            Text(
+                text = "${repository.owner} / ${repository.name}",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF334155)
             )
-            Spacer(modifier = Modifier.width(16.dp))
-            Column {
-                Text(text = repository.name, style = MaterialTheme.typography.titleMedium)
-                Text(text = repository.owner, style = MaterialTheme.typography.bodySmall)
-                repository.description?.let {
-                    Text(text = it, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
-                }
-                repository.details?.let { details ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        details.primaryLanguage?.let {
-                            Text(text = it, style = MaterialTheme.typography.labelSmall)
-                        }
-                        Text(text = "⭐ ${details.stargazerCount}", style = MaterialTheme.typography.labelSmall)
-                        Text(text = "🍴 ${details.forkCount}", style = MaterialTheme.typography.labelSmall)
-                    }
-                }
+            repository.description?.let {
+                Text(
+                    text = it,
+                    fontSize = 14.sp,
+                    color = Color(0xFF94A3B8),
+                    lineHeight = 20.sp,
+                    maxLines = 2
+                )
             }
         }
     }

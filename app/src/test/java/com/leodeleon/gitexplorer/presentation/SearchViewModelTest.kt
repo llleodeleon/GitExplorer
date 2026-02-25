@@ -43,6 +43,7 @@ class SearchViewModelTest {
         coEvery { dataSource.search("query") } returns Either.Right(repos)
 
         viewModel.search("query")
+
         
         // Advance time for debounce
         advanceTimeBy(400L)

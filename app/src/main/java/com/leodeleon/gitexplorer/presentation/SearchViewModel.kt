@@ -1,5 +1,6 @@
 package com.leodeleon.gitexplorer.presentation
 
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,6 +19,7 @@ sealed interface SearchUiState {
 }
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@Stable
 class SearchViewModel(private val dataSource: SearchDataSource) : ViewModel() {
 
     private val _uiState = MutableStateFlow<SearchUiState>(SearchUiState.Idle)
