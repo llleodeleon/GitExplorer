@@ -14,9 +14,12 @@ secretsPlugin = "2.0.1"
 coil = "2.6.0"
 mockk = "1.13.10"
 coroutinesTest = "1.8.0"
+coreSplashScreen = "1.0.1"
 
 [libraries]
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashScreen" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
+
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 

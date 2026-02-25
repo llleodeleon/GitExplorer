@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.leodeleon.gitexplorer.data.GraphqlClient
 import com.leodeleon.gitexplorer.data.SearchDataSource
@@ -20,9 +21,16 @@ import com.leodeleon.gitexplorer.ui.theme.GitexplorerTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        var keepSplashScreen = true
+        splashScreen.setKeepOnScreenCondition { keepSplashScreen }
+        window.decorView.postDelayed({ keepSplashScreen = false }, 3000)
+
         enableEdgeToEdge()
         setContent {
+
             GitexplorerTheme {
                 GitexplorerApp()
             }

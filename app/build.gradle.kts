@@ -78,8 +78,10 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.core.splashscreen)
 
     implementation(libs.apollo.runtime)
+
     implementation(libs.kotlinx.immutable)
     implementation(libs.arrow.core)
         implementation(libs.arrow.fx.coroutines)
