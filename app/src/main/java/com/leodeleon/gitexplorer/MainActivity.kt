@@ -17,12 +17,18 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.leodeleon.gitexplorer.data.GraphqlClient
+import com.leodeleon.gitexplorer.data.SearchDataSource
+import com.leodeleon.gitexplorer.presentation.SearchViewModel
+import com.leodeleon.gitexplorer.ui.SearchScreen
 import com.leodeleon.gitexplorer.ui.theme.GitexplorerTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,6 +47,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun GitexplorerApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    val dataSource = remember { SearchDataSource(GraphqlClient.instance) }
+    val searchViewModel: SearchViewModel = viewModel(factory = SearchViewModel.provideFactory(dataSource))
+
     NavigationSuiteScaffold(
         navigationSuiteItems = {
             AppDestinations.entries.forEach {
@@ -59,10 +68,16 @@ fun GitexplorerApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+            when (currentDestination) {
+                AppDestinations.HOME -> SearchScreen(
+                    viewModel = searchViewModel,
+                    modifier = Modifier.padding(innerPadding)
+                )
+                else -> Greeting(
+                    name = currentDestination.label,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
         }
     }
 }
@@ -71,10 +86,11 @@ enum class AppDestinations(
     val label: String,
     val icon: ImageVector,
 ) {
-    HOME("Home", Icons.Filled.Home),
+    HOME("Search", Icons.Filled.Home),
     FAVORITES("Favorites", Icons.Filled.Favorite),
     PROFILE("Profile", Icons.Filled.Person),
 }
+
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {

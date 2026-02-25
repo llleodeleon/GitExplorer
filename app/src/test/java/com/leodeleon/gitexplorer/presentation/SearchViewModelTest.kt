@@ -1,0 +1,67 @@
+package com.leodeleon.gitexplorer.presentation
+
+import arrow.core.Either
+import com.leodeleon.gitexplorer.data.DataError
+import com.leodeleon.gitexplorer.data.SearchDataSource
+import com.leodeleon.gitexplorer.domain.Repository
+import io.mockk.coEvery
+import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.*
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SearchViewModelTest {
+    private val dataSource = mockk<SearchDataSource>()
+    private lateinit var viewModel: SearchViewModel
+    private val testDispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+        viewModel = SearchViewModel(dataSource)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `search with empty query should set state to Idle`() = runTest {
+        viewModel.search("")
+        assertEquals(SearchUiState.Idle, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `search with valid query should set state to Success`() = runTest {
+        val repos = listOf(Repository("repo1", "owner1", "desc1", "url1", null))
+        coEvery { dataSource.search("query") } returns Either.Right(repos)
+
+        viewModel.search("query")
+        
+        // Advance time for debounce
+        advanceTimeBy(400L)
+        
+        assertEquals(SearchUiState.Success(repos), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `search with error should set state to Error`() = runTest {
+        coEvery { dataSource.search("query") } returns Either.Left(DataError.Apollo("Error"))
+
+        viewModel.search("query")
+        
+        // Advance time for debounce
+        advanceTimeBy(400L)
+        
+        val state = viewModel.uiState.value
+
+        assert(state is SearchUiState.Error)
+        assertEquals("Apollo(message=Error)", (state as SearchUiState.Error).message)
+    }
+}

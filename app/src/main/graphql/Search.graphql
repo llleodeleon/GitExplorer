@@ -1,0 +1,38 @@
+query RepositorySearch($query: String!) {
+    search(query: $query, type: REPOSITORY) {
+        ... RepositorySearchResult
+    }
+}
+
+fragment RepositorySearchResult on SearchResultItemConnection {
+    repositoryCount
+    nodes {
+        ... RepositoryFragment
+    }
+}
+
+fragment RepositoryFragment on Repository {
+    name
+    openGraphImageUrl
+    description
+    isInOrganization
+    owner {
+        login
+    }
+    ... RepositoryDetailsFragment
+}
+
+fragment RepositoryDetailsFragment on Repository {
+    primaryLanguage {
+        name
+    }
+    forkCount
+    stargazerCount
+    issues {
+        totalCount
+    }
+    latestRelease {
+        name
+        tagName
+    }
+}
