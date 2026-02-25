@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.leodeleon.gitexplorer.data.SearchDataSource
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -14,7 +17,7 @@ sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
     data class Success(
-        val repositories: List<RepositoryUiModel>,
+        val repositories: ImmutableList<RepositoryUiModel>,
         val totalCount: Int
     ) : SearchUiState
     data class Error(val message: String) : SearchUiState
@@ -43,7 +46,7 @@ class SearchViewModel(private val dataSource: SearchDataSource) : ViewModel() {
                             ifLeft = { emit(SearchUiState.Error(it.toString())) },
                             ifRight = { result -> 
                                 emit(SearchUiState.Success(
-                                    repositories = result.repositories.map { it.toUiModel() },
+                                    repositories = result.repositories.map { it.toUiModel() }.toPersistentList(),
                                     totalCount = result.totalCount
                                 )) 
                             }

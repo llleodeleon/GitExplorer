@@ -28,6 +28,7 @@ import com.leodeleon.gitexplorer.R
 import com.leodeleon.gitexplorer.presentation.RepositoryUiModel
 import com.leodeleon.gitexplorer.presentation.SearchUiState
 import com.leodeleon.gitexplorer.presentation.SearchViewModel
+import kotlinx.collections.immutable.ImmutableList
 
 @Composable
 fun SearchScreen(
@@ -176,7 +177,7 @@ fun EmptyState(modifier: Modifier = Modifier) {
 
 @Composable
 fun RepositoryList(
-    repositories: List<RepositoryUiModel>,
+    repositories: ImmutableList<RepositoryUiModel>,
     onRepositoryClick: (RepositoryUiModel) -> Unit
 ) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
