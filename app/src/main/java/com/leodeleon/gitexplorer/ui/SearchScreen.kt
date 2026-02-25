@@ -1,5 +1,6 @@
 package com.leodeleon.gitexplorer.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,10 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.leodeleon.gitexplorer.R
 import com.leodeleon.gitexplorer.presentation.RepositoryUiModel
 import com.leodeleon.gitexplorer.presentation.SearchUiState
 import com.leodeleon.gitexplorer.presentation.SearchViewModel
@@ -52,7 +56,7 @@ fun SearchScreen(
                         query = it
                         viewModel.search(it)
                     },
-                    placeholder = { Text("Search...", color = MaterialTheme.colorScheme.secondary) },
+                    placeholder = { Text("Search for repository", color = MaterialTheme.colorScheme.secondary) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = 24.dp),
@@ -76,16 +80,20 @@ fun SearchScreen(
         
                 when (val state = uiState) {
                     is SearchUiState.Success -> {
-                        Text(
-                            text = "${state.totalCount} results",
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                        RepositoryList(
-                            repositories = state.repositories,
-                            onRepositoryClick = onRepositoryClick
-                        )
+                        if (state.repositories.isEmpty()) {
+                            EmptyState(modifier = Modifier.weight(1f))
+                        } else {
+                            Text(
+                                text = "${state.totalCount} results",
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.padding(bottom = 16.dp)
+                            )
+                            RepositoryList(
+                                repositories = state.repositories,
+                                onRepositoryClick = onRepositoryClick
+                            )
+                        }
                     }
                     is SearchUiState.Loading -> {
                         Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -99,9 +107,39 @@ fun SearchScreen(
                 }
             }
             is SearchUiState.Idle -> {
-                // Keep empty or show placeholder
+                EmptyState(modifier = Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+fun EmptyState(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.folder),
+            contentDescription = null,
+            modifier = Modifier.size(80.dp)
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            text = "A little empty",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "Search for a repository and\nsave it as favourite",
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.secondary,
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
+        )
     }
 }
 
