@@ -8,7 +8,8 @@ data class Repository(
     val owner: String,
     val description: String?,
     val imageUrl: String?,
-    val details: Details?
+    val details: Details?,
+    val latestRelease: String?
 )
 
 data class Details(
@@ -24,9 +25,11 @@ fun RepositoryFragment.toDomain(): Repository {
         owner = owner.login,
         description = description,
         imageUrl = openGraphImageUrl.toString(),
-        details = repositoryDetailsFragment.toDomain()
+        details = repositoryDetailsFragment.toDomain(),
+        latestRelease = repositoryDetailsFragment.latestRelease?.tagName
     )
 }
+
 
 fun RepositoryDetailsFragment.toDomain(): Details {
     return Details(

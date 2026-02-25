@@ -1,6 +1,7 @@
 package com.leodeleon.gitexplorer.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,14 +19,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.leodeleon.gitexplorer.domain.Repository
+import com.leodeleon.gitexplorer.presentation.RepositoryUiModel
 import com.leodeleon.gitexplorer.presentation.SearchUiState
 import com.leodeleon.gitexplorer.presentation.SearchViewModel
 
 @Composable
-fun SearchScreen(viewModel: SearchViewModel, modifier: Modifier = Modifier) {
+fun SearchScreen(
+    viewModel: SearchViewModel, 
+    onRepositoryClick: (RepositoryUiModel) -> Unit,
+    modifier: Modifier = Modifier
+) {
     var query by remember { mutableStateOf("") }
     val uiState by viewModel.uiState.collectAsState()
+
 
     Column(
         modifier = modifier
@@ -71,13 +77,17 @@ fun SearchScreen(viewModel: SearchViewModel, modifier: Modifier = Modifier) {
         when (val state = uiState) {
             is SearchUiState.Success -> {
                 Text(
-                    text = "${state.repositories.size} results",
+                    text = "${state.totalCount} results",
                     fontSize = 16.sp,
                     color = Color(0xFF94A3B8),
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
-                RepositoryList(repositories = state.repositories)
+                RepositoryList(
+                    repositories = state.repositories,
+                    onRepositoryClick = onRepositoryClick
+                )
             }
+
             is SearchUiState.Loading -> {
                 Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Color(0xFF334155))
@@ -96,19 +106,29 @@ fun SearchScreen(viewModel: SearchViewModel, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun RepositoryList(repositories: List<Repository>) {
-
+fun RepositoryList(
+    repositories: List<RepositoryUiModel>,
+    onRepositoryClick: (RepositoryUiModel) -> Unit
+) {
     LazyColumn(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         items(repositories) { repository ->
-            RepositoryItem(repository)
+            RepositoryItem(
+                repository = repository,
+                onClick = { onRepositoryClick(repository) }
+            )
         }
     }
 }
 
 @Composable
-fun RepositoryItem(repository: Repository) {
+fun RepositoryItem(
+    repository: RepositoryUiModel,
+    onClick: () -> Unit
+) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick),
         verticalAlignment = Alignment.Top
     ) {
         AsyncImage(
@@ -123,14 +143,14 @@ fun RepositoryItem(repository: Repository) {
         Spacer(modifier = Modifier.width(16.dp))
         Column {
             Text(
-                text = "${repository.owner} / ${repository.name}",
+                text = repository.fullName,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF334155)
             )
-            repository.description?.let {
+            if (repository.description.isNotEmpty()) {
                 Text(
-                    text = it,
+                    text = repository.description,
                     fontSize = 14.sp,
                     color = Color(0xFF94A3B8),
                     lineHeight = 20.sp,
@@ -140,3 +160,5 @@ fun RepositoryItem(repository: Repository) {
         }
     }
 }
+
+

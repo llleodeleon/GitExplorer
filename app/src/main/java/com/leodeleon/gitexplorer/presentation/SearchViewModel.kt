@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.leodeleon.gitexplorer.data.SearchDataSource
-import com.leodeleon.gitexplorer.domain.Repository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
@@ -14,7 +13,10 @@ import kotlinx.coroutines.flow.*
 sealed interface SearchUiState {
     data object Idle : SearchUiState
     data object Loading : SearchUiState
-    data class Success(val repositories: List<Repository>) : SearchUiState
+    data class Success(
+        val repositories: List<RepositoryUiModel>,
+        val totalCount: Int
+    ) : SearchUiState
     data class Error(val message: String) : SearchUiState
 }
 
@@ -39,7 +41,12 @@ class SearchViewModel(private val dataSource: SearchDataSource) : ViewModel() {
                         emit(SearchUiState.Loading)
                         dataSource.search(query).fold(
                             ifLeft = { emit(SearchUiState.Error(it.toString())) },
-                            ifRight = { emit(SearchUiState.Success(it)) }
+                            ifRight = { result -> 
+                                emit(SearchUiState.Success(
+                                    repositories = result.repositories.map { it.toUiModel() },
+                                    totalCount = result.totalCount
+                                )) 
+                            }
                         )
                     }
                 }
@@ -47,6 +54,8 @@ class SearchViewModel(private val dataSource: SearchDataSource) : ViewModel() {
             .onEach { state -> _uiState.value = state }
             .launchIn(viewModelScope)
     }
+
+
 
     fun search(query: String) {
         _searchQuery.value = query
