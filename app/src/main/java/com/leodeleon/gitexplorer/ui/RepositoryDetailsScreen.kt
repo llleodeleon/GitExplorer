@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
+import com.leodeleon.gitexplorer.R
 import com.leodeleon.gitexplorer.presentation.RepositoryUiModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,12 +57,15 @@ fun RepositoryDetailsScreen(
                         AsyncImage(
                             model = repository.imageUrl,
                             contentDescription = null,
+                            placeholder = painterResource(id = R.drawable.noimage),
+                            error = painterResource(id = R.drawable.noimage),
                             modifier = Modifier
                                 .size(160.dp)
                                 .clip(RoundedCornerShape(16.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentScale = ContentScale.Crop
                         )
+
             
                         Spacer(modifier = Modifier.height(24.dp))
             

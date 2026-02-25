@@ -1,5 +1,5 @@
 query RepositorySearch($query: String!) {
-    search(query: $query, type: REPOSITORY) {
+    search(query: $query, type: REPOSITORY, first: 20) {
         ... RepositorySearchResult
     }
 }

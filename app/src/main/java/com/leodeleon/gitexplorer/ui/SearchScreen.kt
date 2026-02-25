@@ -8,6 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -102,14 +104,43 @@ fun SearchScreen(
                     }
         
             is SearchUiState.Error -> {
-                Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text("Error: ${state.message}", color = MaterialTheme.colorScheme.error)
-                }
+                ErrorState(modifier = Modifier.weight(1f))
             }
             is SearchUiState.Idle -> {
                 EmptyState(modifier = Modifier.weight(1f))
             }
         }
+    }
+}
+
+@Composable
+fun ErrorState(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.ErrorOutline,
+            contentDescription = null,
+            modifier = Modifier.size(80.dp),
+            tint = MaterialTheme.colorScheme.secondary
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
+            text = "Something went wrong",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "We couldn't complete your search.\nPlease try again later.",
+            fontSize = 16.sp,
+            color = MaterialTheme.colorScheme.secondary,
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
+        )
     }
 }
 
@@ -172,6 +203,8 @@ fun RepositoryItem(
         AsyncImage(
             model = repository.imageUrl,
             contentDescription = null,
+            placeholder = painterResource(id = R.drawable.noimage),
+            error = painterResource(id = R.drawable.noimage),
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(8.dp))
@@ -179,6 +212,7 @@ fun RepositoryItem(
             contentScale = ContentScale.Crop
         )
         Spacer(modifier = Modifier.width(16.dp))
+
         Column {
             Text(
                 text = repository.fullName,
