@@ -7,6 +7,7 @@ import com.leodeleon.gitexplorer.data.SearchResult
 import com.leodeleon.gitexplorer.domain.Repository
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.*
@@ -49,7 +50,7 @@ class SearchViewModelTest {
         // Advance time for debounce
         advanceTimeBy(400L)
         
-        val expectedRepos = repos.map { it.toUiModel() }
+        val expectedRepos = repos.map { it.toUiModel() }.toPersistentList()
         assertEquals(SearchUiState.Success(expectedRepos, 100), viewModel.uiState.value)
     }
 
