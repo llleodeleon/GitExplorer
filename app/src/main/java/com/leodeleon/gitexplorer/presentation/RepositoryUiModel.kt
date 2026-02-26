@@ -19,7 +19,7 @@ data class RepositoryUiModel(
 fun Repository.toUiModel(): RepositoryUiModel {
     return RepositoryUiModel(
         id = "${owner}/${name}",
-        fullName = "${owner} / ${name}",
+        fullName = "$owner / $name",
         owner = owner,
         name = name,
         description = description ?: "",
