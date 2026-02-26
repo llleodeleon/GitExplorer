@@ -1,4 +1,5 @@
 # GitExplorer
+[![DeepWiki](https://img.shields.io/badge/docs-DeepWiki-blue)](https://deepwiki.com/llleodeleon/GitExplorer)
 
 GitExplorer is a modern Android application designed to explore GitHub repositories. It provides a seamless search experience and detailed insights into repositories, leveraging the power of GitHub's GraphQL API.
 
