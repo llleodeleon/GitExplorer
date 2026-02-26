@@ -34,9 +34,23 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `search with empty query should set state to Idle`() = runTest {
-        viewModel.search("")
+    fun `search with query less than 3 characters should not trigger search`() = runTest {
+        viewModel.search("ab")
+        advanceTimeBy(400L)
         assertEquals(SearchUiState.Idle, viewModel.uiState.value)
+    }
+
+    @Test
+    fun `search with 3 or more characters should trigger search`() = runTest {
+        val repos = listOf(Repository("repo1", "owner1", "desc1", "url1", null, null))
+        val searchResult = SearchResult(repos, 100)
+        coEvery { dataSource.search("abc") } returns Either.Right(searchResult)
+
+        viewModel.search("abc")
+        advanceTimeBy(400L)
+        
+        val expectedRepos = repos.map { it.toUiModel() }.toPersistentList()
+        assertEquals(SearchUiState.Success(expectedRepos, 100), viewModel.uiState.value)
     }
 
     @Test

@@ -35,6 +35,7 @@ class SearchViewModel(private val dataSource: SearchDataSource) : ViewModel() {
     init {
         _searchQuery
             .debounce(300L)
+            .filter { query -> query.length >= 3 }
             .distinctUntilChanged()
             .flatMapLatest { query ->
                 if (query.isBlank()) {
